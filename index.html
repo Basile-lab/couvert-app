@@ -71,9 +71,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Ar
 .head-grid{display:grid;grid-template-columns:1fr 118px;gap:12px;margin-bottom:6px}
 .fld{display:flex;flex-direction:column;gap:5px}
 .fld-label{font-size:.63rem;color:var(--ink-light);text-transform:uppercase;letter-spacing:.07em;font-weight:800}
-input[type=text],input[type=number]{width:100%;font-size:1rem;padding:11px 13px;border:1.5px solid var(--border);border-radius:13px;background:#fdfbf7;color:var(--ink);-webkit-appearance:none;appearance:none;font-family:inherit;min-height:46px;transition:border-color .18s,box-shadow .18s,background .18s}
-input[type=number]{font-family:var(--mono);font-weight:700;text-align:center;padding:11px 4px;-moz-appearance:textfield}
-input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=text]{width:100%;font-size:1rem;padding:11px 13px;border:1.5px solid var(--border);border-radius:13px;background:#fdfbf7;color:var(--ink);-webkit-appearance:none;appearance:none;font-family:inherit;min-height:46px;transition:border-color .18s,box-shadow .18s,background .18s}
+.numf{font-family:var(--mono);font-weight:700;text-align:center;padding:11px 4px;letter-spacing:.02em}
 input:focus{outline:none;border-color:var(--acc);background:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 16%,transparent)}
 input::placeholder{color:#c4b9a5}
 
@@ -251,8 +250,11 @@ function compute(){
   var cf=cropFam(c.crop);
   c.rows.forEach(function(r){
    var dose=num(r.dose),kg=r2(dose*surf),sac=num(r.sac),prix=num(r.prix);
-   r._kg=kg;c._kgHa=r2(c._kgHa+dose);c._kg=r2(c._kg+kg);c._cout=r2(c._cout+dose*prix);
-   if(!String(r.name).trim()||kg<=0)return;
+   var nomme=!!String(r.name).trim();
+   r._kg=nomme?kg:0;
+   if(!nomme)return;
+   c._kgHa=r2(c._kgHa+dose);c._kg=r2(c._kg+kg);c._cout=r2(c._cout+dose*prix);
+   if(kg<=0)return;
    if(cf&&famOf(r.name)===cf)c._conflits.push(String(r.name).trim());
    var k=norm(r.name);
    if(!pool[k]){pool[k]={label:String(r.name).trim(),kg:0,sac:sac,prix:prix,mismatch:false,parts:[],color:famColor(r.name)};order.push(k)}
@@ -292,9 +294,9 @@ function render(){
     +'</div>'
     +'<span class="fam-tag" id="fam_'+r.id+'">'+famLabel(r.name)+'</span>'
     +'<div class="sp-grid">'
-      +'<div class="fld"><span class="fld-label">kg/ha</span><input type="number" min="0" step="0.5" inputmode="decimal" value="'+esc(r.dose)+'" data-f="dose" data-c="'+c.id+'" data-r="'+r.id+'"></div>'
-      +'<div class="fld"><span class="fld-label">Sac kg</span><input type="number" min="0" step="1" inputmode="decimal" value="'+esc(r.sac)+'" data-f="sac" data-c="'+c.id+'" data-r="'+r.id+'"></div>'
-      +'<div class="fld"><span class="fld-label">€/kg</span><input type="number" min="0" step="0.05" inputmode="decimal" placeholder="—" value="'+esc(r.prix)+'" data-f="prix" data-c="'+c.id+'" data-r="'+r.id+'"></div>'
+      +'<div class="fld"><span class="fld-label">kg/ha</span><input type="text" class="numf" inputmode="decimal" value="'+esc(r.dose)+'" data-f="dose" data-c="'+c.id+'" data-r="'+r.id+'"></div>'
+      +'<div class="fld"><span class="fld-label">Sac kg</span><input type="text" class="numf" inputmode="decimal" value="'+esc(r.sac)+'" data-f="sac" data-c="'+c.id+'" data-r="'+r.id+'"></div>'
+      +'<div class="fld"><span class="fld-label">€/kg</span><input type="text" class="numf" inputmode="decimal" placeholder="—" value="'+esc(r.prix)+'" data-f="prix" data-c="'+c.id+'" data-r="'+r.id+'"></div>'
       +'<div class="fld"><span class="fld-label">Total</span><div class="res-box"><span class="res-box-value" id="kg_'+r.id+'">—</span></div></div>'
     +'</div></div>';
   });
@@ -305,7 +307,7 @@ function render(){
    +'<div class="card-body">'
    +'<div class="head-grid">'
      +'<div class="fld"><span class="fld-label">Culture suivante</span><input type="text" list="dl-cultures" placeholder="ex. Betterave" value="'+esc(c.crop)+'" data-f="crop" data-c="'+c.id+'"></div>'
-     +'<div class="fld"><span class="fld-label">Surface (ha)</span><input type="number" min="0" step="0.5" inputmode="decimal" value="'+esc(c.surface)+'" data-f="surface" data-c="'+c.id+'"></div>'
+     +'<div class="fld"><span class="fld-label">Surface (ha)</span><input type="text" class="numf" inputmode="decimal" value="'+esc(c.surface)+'" data-f="surface" data-c="'+c.id+'"></div>'
    +'</div>'
    +'<div class="mixbar" id="bar_'+c.id+'"></div><div class="mixlegend" id="leg_'+c.id+'"></div>'
    +rows
@@ -420,6 +422,10 @@ function findRow(c,id){for(var i=0;i<c.rows.length;i++)if(c.rows[i].id===id)retu
 document.addEventListener('input',function(e){
  var el=e.target,f=el.getAttribute&&el.getAttribute('data-f');if(!f)return;
  var c=findCover(el.getAttribute('data-c'));if(!c)return;
+ if(f!=='crop'&&f!=='name'){
+  var v=el.value.replace(/[^0-9.,]/g,'');
+  if(v!==el.value){var pos=el.selectionStart-(el.value.length-v.length);el.value=v;try{el.setSelectionRange(pos,pos)}catch(_){}}
+ }
  if(f==='crop'){c.crop=el.value;var i=state.covers.indexOf(c);
   var tb=document.querySelector('#tab'+i+' .tl');if(tb)tb.textContent=String(c.crop).trim()?'Avant '+c.crop:'Couvert '+(i+1);
   var ct=document.getElementById('cht_'+c.id);
