@@ -2,264 +2,493 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Couverts">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#2d5a27">
+<meta name="theme-color" content="#2f6b35">
 <meta name="format-detection" content="telephone=no">
-<title>Couverts - Calculateur</title>
+<title>Couverts — Calculateur de semences</title>
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAMAAAAKE/YAAAAASFBMVEX/////+/L/+/Lw8O4tWicAAAAAABstWif/+/IAAAAtWicAAAAtWictWictWidAAAtWif/+/ItWictWicAAAAAAAD/+/ItWif///8RhKjkAAAAGHRSTlMAABAQICAwQEBQUGBwcICPn5+vv8/f7+8OYGW+AAAAoElEQVR4Ae3QAQ0AIAwAMDaG///XFYSmbRIAAAAAAAAA8Ldcq2+7Z+/ep/mNGjVq1KhRo0aNGjVq1KhRo0aNGjVq1KhRo0aNGjVq1KhRo0b9B+puv0aNGjVq1KhRo0aNGjVq1KhRo0aN+mQ16v8+jRo1atSoUaNGjRo1atSoUaNGjRo1atSoUaNGjRo1atSoUaNGjRo1atTfqwG0MxQUfPSQJAAAAABJRU5ErkJggg==">
-<script>
-var manifest = {name:"Couverts Vegetaux",short_name:"Couverts",description:"Calculateur de semences",start_url:location.href,display:"standalone",background_color:"#f5f2eb",theme_color:"#2d5a27",orientation:"portrait"};
-var b = new Blob([JSON.stringify(manifest)], {type:'application/json'});
-var l = document.createElement('link'); l.rel='manifest'; l.href=URL.createObjectURL(b);
-document.head.appendChild(l);
-</script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#f5f2eb;--surface:#fff;--border:#e5e2db;--border-strong:#c8c3b8;--text:#1a1714;--text-mid:#5a5550;--text-light:#9a9590;--green:#2d5a27;--green-light:#e8f0e6;--green-mid:#4a8a42;--amber:#8a6420;--amber-light:#fdf3e0;--red:#8a2020;--red-light:#fde8e8;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
+:root{
+ --bg:#faf5ec;--bg2:#f3ead9;--surface:#fff;--border:#e8dfcd;--border-mid:#d8cbb2;
+ --ink:#2a2118;--ink-mid:#6b5d4c;--ink-light:#a0917c;
+ --green:#2f6b35;--green-d:#235028;--terra:#c4572f;--ocre:#c99200;--plum:#7a4b6b;--teal:#2d7a88;
+ --acc:#2f6b35;--acc-soft:#e9f1e6;
+ --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+ --mono:'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;
+ --serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+ --sh:0 2px 4px rgba(90,70,40,.06),0 8px 20px rgba(90,70,40,.07)}
 html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
-body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;min-height:100dvh;padding:0;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
-.top-bar{position:sticky;top:0;z-index:100;background:var(--green);padding:calc(var(--safe-top) + 10px) 16px 12px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 8px rgba(0,0,0,.15)}
-.top-bar-icon{width:36px;height:36px;background:rgba(255,255,255,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.top-bar-icon svg{width:22px;height:22px;fill:#fff}
-.top-bar h1{color:#fff;font-size:1.15rem;font-weight:700;line-height:1.2}
-.top-bar h1 small{display:block;font-size:.7rem;font-weight:400;opacity:.7}
-.tab-bar{display:flex;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:90;padding:0 8px}
-.tab-btn{flex:1;padding:12px 8px;text-align:center;font-size:.78rem;font-weight:600;color:var(--text-light);background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;transition:all .2s;-webkit-tap-highlight-color:transparent}
-.tab-btn.active{color:var(--green);border-bottom-color:var(--green)}
-.tab-btn:active{opacity:.6}
-.page{display:none;padding:16px;padding-bottom:calc(var(--safe-bottom) + 24px)}
-.page.active{display:block;animation:fadeIn .2s ease}
-@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-.card{background:var(--surface);border-radius:14px;overflow:hidden;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04)}
-.card-head{padding:14px 16px;font-size:.8rem;font-weight:700;display:flex;align-items:center;gap:10px;color:#fff}
-.card-head.green{background:var(--green)}.card-head.amber{background:var(--amber)}.card-head.dark{background:var(--text)}
-.card-head svg{flex-shrink:0}
-.card-body{padding:16px}
-.surf-row{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)}
-.surf-row label{font-size:.82rem;color:var(--text-mid);font-weight:600}
-.surf-row input{width:80px;font-family:'SF Mono','Menlo',monospace;font-size:1.1rem;font-weight:600;padding:8px 12px;border:2px solid var(--border);border-radius:10px;background:#fff;color:var(--text);text-align:center;-webkit-appearance:none}
-.surf-row input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(45,90,39,.15)}
-.surf-row .unit{font-size:.85rem;color:var(--text-mid);font-weight:600}
-.sp-item{padding:14px 0;border-bottom:1px solid var(--border)}
-.sp-item:last-child{border-bottom:none}
-.sp-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.sp-name{font-weight:700;font-size:.92rem;color:var(--text)}
-.sp-ref{font-size:.72rem;color:var(--text-light);font-family:'SF Mono','Menlo',monospace;margin-top:2px}
-.badge{font-size:.62rem;font-weight:600;padding:3px 8px;border-radius:6px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
-.badge-opt{background:var(--amber-light);color:var(--amber)}.badge-ex{background:var(--red-light);color:var(--red)}
-.sp-inputs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
-.sp-field{text-align:center}
-.sp-field-label{font-size:.65rem;color:var(--text-light);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;font-weight:600}
-.num-in{width:100%;font-family:'SF Mono','Menlo',monospace;font-size:.95rem;font-weight:600;padding:8px;border:1.5px solid var(--border);border-radius:10px;background:#fff;color:var(--text);text-align:center;-webkit-appearance:none}
-.num-in:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(45,90,39,.1)}
-.sac-in{width:100%;font-family:'SF Mono','Menlo',monospace;font-size:.95rem;font-weight:600;padding:8px;border:1.5px solid var(--amber);border-radius:10px;background:var(--amber-light);color:var(--amber);text-align:center;-webkit-appearance:none}
-.sac-in:focus{outline:none;box-shadow:0 0 0 3px rgba(138,100,32,.15)}
-.sp-results{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
-.res-box{background:var(--green-light);border-radius:10px;padding:8px;text-align:center}
-.res-box-label{font-size:.62rem;color:var(--green);text-transform:uppercase;letter-spacing:.04em;font-weight:600;margin-bottom:2px}
-.res-box-value{font-family:'SF Mono','Menlo',monospace;font-size:.95rem;font-weight:700;color:var(--green)}
-.radio-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.radio-chip{font-size:.75rem;font-weight:600;padding:7px 14px;border-radius:20px;border:1.5px solid var(--border);background:#fff;color:var(--text-mid);cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent}
-.radio-chip input{display:none}
-.radio-chip.selected{background:var(--green);color:#fff;border-color:var(--green)}
-.subtotals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;padding-top:16px;border-top:2px solid var(--border)}
-.st-box{background:var(--green-light);border-radius:12px;padding:12px;text-align:center}
-.st-label{font-size:.68rem;color:var(--green);text-transform:uppercase;letter-spacing:.04em;font-weight:600;margin-bottom:4px}
-.st-value{font-size:1.2rem;font-weight:800;color:var(--green);font-family:'SF Mono','Menlo',monospace}
-.recap-item{background:var(--surface);border-radius:12px;padding:14px 16px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-.recap-item .ri-name{font-weight:700;font-size:.88rem;color:var(--text)}
-.recap-item .ri-details{font-size:.72rem;color:var(--text-light);font-family:'SF Mono','Menlo',monospace;margin-top:2px}
-.recap-item .ri-sacs{font-family:'SF Mono','Menlo',monospace;font-size:1.1rem;font-weight:800;color:var(--green);text-align:right}
-.grand-total{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-.gt-box{background:var(--text);border-radius:14px;padding:18px 16px;text-align:center}
-.gt-label{font-size:.68rem;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:6px}
-.gt-value{font-size:1.5rem;font-weight:800;color:#fff;font-family:'SF Mono','Menlo',monospace}
-.gt-value.green{color:#7ec87a}
-.action-btn{display:block;width:100%;padding:16px;background:var(--green);color:#fff;border:none;border-radius:14px;font-size:.92rem;font-weight:700;cursor:pointer;margin-top:16px;-webkit-tap-highlight-color:transparent;transition:transform .1s,opacity .1s}
-.action-btn:active{transform:scale(.97);opacity:.9}
-.action-btn.secondary{background:var(--surface);color:var(--text);border:1.5px solid var(--border);margin-top:10px}
-.empty-state{text-align:center;padding:40px 20px;color:var(--text-light);font-size:.88rem}
-@media print{.top-bar,.tab-bar,.action-btn{display:none}.page{display:block!important;padding:8px}.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}body{background:#fff}}
-.install-banner{background:linear-gradient(135deg,var(--green),#3a7a32);margin:16px;border-radius:14px;padding:16px;color:#fff;display:none}
-.install-banner h3{font-size:.92rem;margin-bottom:4px}
-.install-banner p{font-size:.75rem;opacity:.85;line-height:1.4}
-.install-banner .dismiss{background:rgba(255,255,255,.2);border:none;color:#fff;padding:8px 16px;border-radius:8px;font-size:.78rem;font-weight:600;margin-top:10px;cursor:pointer}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif;
+ background:var(--bg);background-image:radial-gradient(circle at 12% 0%,#fdf8ee 0%,transparent 55%),radial-gradient(circle at 88% 12%,#f1f6ea 0%,transparent 45%);
+ background-attachment:fixed;color:var(--ink);min-height:100vh;overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
+.wrap{max-width:920px;margin:0 auto}
+
+/* en-tête */
+.top-bar{position:relative;z-index:100;background:linear-gradient(135deg,#35783c 0%,#2f6b35 45%,#1f4a24 100%);
+ padding:calc(var(--safe-top) + 16px) 18px 18px;display:flex;align-items:center;gap:14px;overflow:hidden}
+.top-bar::after{content:'';position:absolute;right:-30px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.07)}
+.top-bar::before{content:'';position:absolute;right:40px;bottom:-70px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.05)}
+.logo{width:44px;height:44px;background:rgba(255,255,255,.18);border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.logo svg{width:26px;height:26px;fill:#eaf5e5}
+.top-bar h1{color:#fff;font-family:var(--serif);font-size:1.42rem;font-weight:600;line-height:1.1;letter-spacing:-.01em;position:relative;z-index:1}
+.top-bar h1 small{display:block;font-family:inherit;font-size:.74rem;font-weight:400;opacity:.78;margin-top:3px;letter-spacing:.02em}
+
+/* onglets */
+.tab-bar{display:flex;gap:8px;padding:14px 14px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:sticky;top:0;z-index:90;
+ background:linear-gradient(180deg,var(--bg) 70%,rgba(250,245,236,0))}
+.tab-bar::-webkit-scrollbar{display:none}
+.tab-btn{flex:0 0 auto;padding:10px 16px;border-radius:999px;font-size:.8rem;font-weight:700;color:var(--ink-mid);
+ background:var(--surface);border:1.5px solid var(--border);cursor:pointer;white-space:nowrap;font-family:inherit;
+ display:flex;align-items:center;gap:7px;transition:transform .15s,box-shadow .2s,color .2s,background .2s}
+.tab-btn .dot{width:8px;height:8px;border-radius:50%;background:var(--tc,var(--green));flex-shrink:0}
+.tab-btn.active{color:#fff;background:var(--tc,var(--green));border-color:var(--tc,var(--green));box-shadow:0 4px 12px rgba(0,0,0,.16);transform:translateY(-1px)}
+.tab-btn.active .dot{background:rgba(255,255,255,.85)}
+.tab-btn:active{transform:scale(.96)}
+
+.page{display:none;padding:4px 14px calc(var(--safe-bottom) + 36px)}
+.page.active{display:block;animation:slideIn .28s cubic-bezier(.2,.8,.3,1)}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* cartes */
+.card{background:var(--surface);border-radius:20px;overflow:hidden;margin-bottom:14px;box-shadow:var(--sh);border:1px solid rgba(255,255,255,.6)}
+.card-head{padding:15px 18px;color:#fff;display:flex;align-items:center;gap:11px;
+ background:linear-gradient(120deg,var(--acc) 0%,color-mix(in srgb,var(--acc) 72%,#000) 100%)}
+.ch-num{width:28px;height:28px;border-radius:9px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;
+ font-family:var(--mono);font-size:.82rem;font-weight:700;flex-shrink:0}
+.ch-title{font-family:var(--serif);font-size:1.05rem;font-weight:600;line-height:1.2}
+.ch-title span{display:block;font-family:inherit;font-size:.72rem;opacity:.8;font-weight:400;margin-top:2px}
+.ch-right{margin-left:auto}
+.icon-btn{background:rgba(255,255,255,.2);border:none;color:#fff;width:34px;height:34px;border-radius:11px;font-size:1.1rem;cursor:pointer;line-height:1;font-family:inherit;transition:background .2s,transform .12s}
+.icon-btn:active{transform:scale(.9);background:rgba(255,255,255,.34)}
+.card-body{padding:16px 18px 18px}
+
+/* champs */
+.head-grid{display:grid;grid-template-columns:1fr 118px;gap:12px;margin-bottom:6px}
+.fld{display:flex;flex-direction:column;gap:5px}
+.fld-label{font-size:.63rem;color:var(--ink-light);text-transform:uppercase;letter-spacing:.07em;font-weight:800}
+input[type=text],input[type=number]{width:100%;font-size:1rem;padding:11px 13px;border:1.5px solid var(--border);border-radius:13px;background:#fdfbf7;color:var(--ink);-webkit-appearance:none;appearance:none;font-family:inherit;min-height:46px;transition:border-color .18s,box-shadow .18s,background .18s}
+input[type=number]{font-family:var(--mono);font-weight:700;text-align:center;padding:11px 4px;-moz-appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input:focus{outline:none;border-color:var(--acc);background:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 16%,transparent)}
+input::placeholder{color:#c4b9a5}
+
+/* barre de mélange */
+.mixbar{display:flex;height:16px;border-radius:999px;overflow:hidden;background:var(--bg2);margin:16px 0 10px;box-shadow:inset 0 1px 3px rgba(0,0,0,.09)}
+.mixbar i{display:block;height:100%;transition:width .45s cubic-bezier(.3,.9,.3,1);position:relative}
+.mixbar i+i{border-left:1.5px solid rgba(255,255,255,.75)}
+.mixlegend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-bottom:6px}
+.ml{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--ink-mid);font-weight:600}
+.ml b{width:9px;height:9px;border-radius:3px;flex-shrink:0}
+.ml em{font-style:normal;font-family:var(--mono);color:var(--ink-light)}
+
+/* lignes espèces */
+.sp-item{padding:14px;border-radius:16px;background:#fdfbf7;border:1px solid var(--border);margin-top:10px;transition:border-color .2s,box-shadow .2s}
+.sp-item:focus-within{border-color:var(--acc);box-shadow:0 2px 10px rgba(90,70,40,.08)}
+.sp-top{display:grid;grid-template-columns:1fr 46px;gap:9px;align-items:center}
+.sp-name-wrap{position:relative}
+.sp-name-wrap input{padding-left:38px;font-weight:600;background:#fff}
+.fam-dot{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:13px;height:13px;border-radius:5px;background:var(--fc,#c9bda8);transition:background .25s;pointer-events:none}
+.del-btn{background:#fdeeea;color:var(--terra);border:none;border-radius:13px;height:46px;font-size:1.2rem;cursor:pointer;font-family:inherit;transition:transform .12s,background .2s}
+.del-btn:active{transform:scale(.9);background:#fbddd5}
+.fam-tag{font-size:.62rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--fc,#a0917c);margin:7px 0 0 3px;display:block}
+.sp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:9px}
+.sp-grid .fld-label{text-align:center}
+.res-box{background:var(--acc-soft);border-radius:13px;min-height:46px;display:flex;align-items:center;justify-content:center;border:1px solid color-mix(in srgb,var(--acc) 18%,transparent)}
+.res-box-value{font-family:var(--mono);font-size:.88rem;font-weight:800;color:var(--acc);white-space:nowrap}
+
+.add-btn{display:block;width:100%;padding:14px;background:transparent;color:var(--acc);border:2px dashed color-mix(in srgb,var(--acc) 40%,transparent);border-radius:15px;font-size:.86rem;font-weight:800;cursor:pointer;margin-top:12px;font-family:inherit;transition:background .2s,transform .12s}
+.add-btn:active{transform:scale(.98);background:var(--acc-soft)}
+
+.subtotals{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}
+.st-box{border-radius:15px;padding:12px 6px;text-align:center;background:linear-gradient(145deg,var(--acc-soft),#fff);border:1px solid color-mix(in srgb,var(--acc) 15%,transparent)}
+.st-label{font-size:.6rem;color:var(--acc);text-transform:uppercase;letter-spacing:.06em;font-weight:800;margin-bottom:4px;opacity:.85}
+.st-value{font-size:.98rem;font-weight:800;color:var(--acc);font-family:var(--mono);white-space:nowrap}
+
+.note{border-radius:14px;padding:11px 13px;font-size:.75rem;font-weight:600;line-height:1.45;margin-top:12px;display:flex;gap:9px;align-items:flex-start}
+.note.warn{background:#fdf4e3;color:#8a6420;border:1px solid #f0dcb4}
+.note.info{background:#eaf2f4;color:#2d6a76;border:1px solid #cfe3e7}
+.note svg{flex-shrink:0;margin-top:1px}
+
+/* récap */
+.recap-item{background:var(--surface);border-radius:17px;padding:14px 16px;margin-bottom:9px;box-shadow:var(--sh);
+ border-left:5px solid var(--fc,var(--green));animation:slideIn .3s backwards}
+.ri-head{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:baseline}
+.ri-name{font-weight:800;font-size:.95rem;font-family:var(--serif)}
+.ri-kg{font-family:var(--mono);font-size:.82rem;color:var(--ink-mid);font-weight:700}
+.ri-bar{height:7px;border-radius:999px;background:var(--bg2);margin:9px 0 8px;overflow:hidden}
+.ri-bar i{display:block;height:100%;border-radius:999px;background:var(--fc,var(--green));transition:width .5s cubic-bezier(.3,.9,.3,1)}
+.ri-foot{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.ri-details{font-size:.71rem;color:var(--ink-light);font-family:var(--mono);line-height:1.5}
+.ri-sacs{font-family:var(--mono);font-size:1.22rem;font-weight:800;color:var(--fc,var(--green));text-align:right;white-space:nowrap;line-height:1.1}
+.ri-sacs small{display:block;font-size:.63rem;color:var(--ink-light);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+
+.grand-total{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.gt-box{border-radius:19px;padding:17px 8px;text-align:center;background:linear-gradient(140deg,#3a2f22,#241c13);box-shadow:var(--sh)}
+.gt-box.hl{background:linear-gradient(140deg,#35783c,#1f4a24)}
+.gt-label{font-size:.6rem;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.08em;font-weight:800;margin-bottom:6px}
+.gt-value{font-size:1.2rem;white-space:nowrap;font-weight:800;color:#fff;font-family:var(--mono);transition:transform .2s}
+.gt-value.pulse{animation:pop .4s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+
+.action-btn{display:block;width:100%;padding:16px;border:none;border-radius:17px;font-size:.9rem;font-weight:800;cursor:pointer;margin-top:11px;font-family:inherit;
+ background:linear-gradient(135deg,#35783c,#235028);color:#fff;box-shadow:0 5px 16px rgba(47,107,53,.3);transition:transform .12s,box-shadow .2s}
+.action-btn:active{transform:translateY(2px) scale(.99);box-shadow:0 2px 8px rgba(47,107,53,.3)}
+.action-btn.secondary{background:var(--surface);color:var(--ink);border:1.5px solid var(--border-mid);box-shadow:var(--sh)}
+.action-btn.terra{background:linear-gradient(135deg,#d4663c,#b04a26);box-shadow:0 5px 16px rgba(196,87,47,.3)}
+.action-btn.danger{background:var(--surface);color:var(--terra);border:1.5px solid #f3d9d0;box-shadow:none}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}
+.btn-row .action-btn{margin-top:0}
+.empty-state{text-align:center;padding:38px 20px;color:var(--ink-light);font-size:.88rem;font-family:var(--serif)}
+.hint{font-size:.72rem;color:var(--ink-light);margin-top:14px;line-height:1.55;text-align:center}
+.print-only{display:none}
+@media (max-width:359px){.sp-grid{grid-template-columns:repeat(2,1fr)}}
+@media print{
+ .top-bar,.tab-bar,.action-btn,.btn-row,.add-btn,.del-btn,.icon-btn,.hint,.ri-bar{display:none!important}
+ .page{display:none!important;padding:0}#page-recap{display:block!important}
+ .print-only{display:block}body{background:#fff;background-image:none}
+ .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+ .card-head,.gt-box,.gt-box.hl{background:#fff!important;color:#000!important;border-bottom:1px solid #ccc}
+ .gt-value,.gt-label{color:#000!important}
+ .recap-item{border:1px solid #ddd;box-shadow:none}
+ .print-mix h3{font-size:.86rem;margin:9px 0 2px;font-family:var(--serif)}
+ .print-mix{font-size:.8rem;line-height:1.6;margin-bottom:12px}
+}
 </style>
 </head>
 <body>
-<div class="top-bar"><div class="top-bar-icon"><svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20C19 20 22 3 22 3c-1 2-8 2-13 6 5-3 10-3.5 13-3.5"/></svg></div><div><h1>Couverts vegetaux<small>Calculateur de semences</small></h1></div></div>
-<div class="install-banner" id="installBanner"><h3>Installer l'application</h3><p>Appuyez sur le bouton Partager <svg width="14" height="14" viewBox="0 0 24 24" fill="white" style="vertical-align:middle"><path d="M16 5l-1.42 1.42-1.59-1.59V16h-2V4.83L9.42 6.42 8 5l4-4 4 4zM20 10v11c0 1.1-.9 2-2 2H6c-1.1 0-2-.9-2-2V10c0-1.1.9-2 2-2h3v2H6v11h12V10h-3V8h3c1.1 0 2 .9 2 2z"/></svg> puis "Sur l'ecran d'accueil"</p><button class="dismiss" onclick="this.parentElement.style.display='none';localStorage.setItem('installDismissed','1')">Compris</button></div>
-<div class="tab-bar"><button class="tab-btn active" onclick="showPage('c1',this)">Avant betterave</button><button class="tab-btn" onclick="showPage('c2',this)">Avant feverole</button><button class="tab-btn" onclick="showPage('recap',this)">Recapitulatif</button></div>
-
-<div class="page active" id="page-c1"><div class="card"><div class="card-head green"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 17.93V18a1 1 0 0 0-2 0v1.93A8 8 0 0 1 4.07 13H6a1 1 0 0 0 0-2H4.07A8 8 0 0 1 11 4.07V6a1 1 0 0 0 2 0V4.07A8 8 0 0 1 19.93 11H18a1 1 0 0 0 0 2h1.93A8 8 0 0 1 13 19.93z"/></svg>Couvert 1 — Avant betterave</div><div class="card-body">
-<div class="surf-row"><label>Surface</label><input type="number" id="surf1" value="1" min="0.1" step="0.1" inputmode="decimal" oninput="calc()"><span class="unit">ha</span></div>
-<div class="sp-item"><div class="sp-header"><div><div class="sp-name">Avoine rude / bresilienne</div><div class="sp-ref">ref : 10 kg/ha</div></div></div><div class="sp-inputs"><div class="sp-field"><div class="sp-field-label">kg/ha</div><input type="number" class="num-in" id="avoine" value="10" min="0" step="0.5" inputmode="decimal" oninput="calc()"></div><div class="sp-field"><div class="sp-field-label">Sac (kg)</div><input type="number" class="sac-in" id="sac_avoine" value="25" min="1" step="1" inputmode="numeric" oninput="calc()"></div><div class="sp-field"><div class="sp-field-label">Total</div><div class="res-box"><div class="res-box-value" id="avoine_kg">--</div></div></div></div><div class="sp-results"><div class="res-box"><div class="res-box-label">Nb sacs</div><div class="res-box-value" id="avoine_sac">--</div></div><div class="res-box"><div class="res-box-label">Reliquat</div><div class="res-box-value" id="avoine_reste">--</div></div><div></div></div></div>
-<div class="sp-item"><div class="sp-header"><div><div class="sp-name">Vesce velue ou commune</div><div class="sp-ref">ref : 10-15 kg/ha</div></div></div><div class="sp-inputs"><div class="sp-field"><div class="sp-field-label">kg/ha</div><input type="number" class="num-in" id="vesce" value="12" min="0" step="0.5" inputmode="decimal" oninput="calc()"></div><div class="sp-field"><div class="sp-field-label">Sac (kg)</div><input type="number" class="sac-in" id="sac_vesce" value="25" min="1" step="1" inputmode="numeric" oninput="calc()"></div><div class="sp-field"><div class="sp-field-label">Total</div><div class="res-box"><div class="res-box-value" id="vesce_kg">--</div></div></div></div><div class="sp-results"><div class="res-box"><div class="res-box-label">Nb sacs</div><div class="res-box-value" id="vesce_sac">--</div></div><div class="res-box"><div class="res-box-label">Reliquat</div><div class="res-box-value" id="vesce_reste">--</div></div><div></div></div></div>
-<div class="sp-item"><div class="sp-header"><div><div class="sp-name">Phacelie</div><div class="sp-ref">ref : 3 kg/ha</div></div></div><div class="sp-inputs"><div class="sp-field"><div class="sp-field-label">kg/ha</div><input type="number" class="num-in" id="phacelie1" value="3" min="0" step="0.5" inputmode="decimal" oninput="calc()"></div><div class="sp-field"><div class="sp-field-label">Sac (kg)</div><input type="number" class="sac-in" id="sac_phacelie1" value="10" min="1" step="1" inputmode="numeric" oninput="calc()"></div><div class="sp-field"><div class="sp-field-label">Total</div><div class="res-box"><div class="res-box-value" id="phacelie1_kg">--</div></div></div></div><div class="sp-results"><div class="res-box"><div class="res-box-label">Nb sacs</div><div class="res-box-value" id="phacelie1_sac">--</div></div><div class="res-box"><div class="res-box-label">Reliquat</div><div class="res-box-value" id="phacelie1_reste">--</div></div><div></div></div></div>
-<div class="sp-item"><div class="sp-header"><div><div class="sp-name">Crucifere</div></div><span class="badge badge-ex">1 seul choix</span></div><div class="radio-row"><label class="radio-chip selected" onclick="selectCruc(this,2)"><input type="radio" name="cruc" value="2" checked> Radis chinois 2 kg/ha</label><label class="radio-chip" onclick="selectCruc(this,1)"><input type="radio" name="cruc" value="1"> Navette 1 kg/ha</label></div><div class="sp-inputs" style="margin-top:10px"><div class="sp-field"><div class="sp-field-label">kg/ha</div><input type="number" class="num-in" id="cruc" value="2" min="0" step="0.5" inputmode="decimal" oninput="calc()"></div><div class="sp-field"><div class="sp-field-label">Sac (kg)</div><input type="number" class="sac-in" id="sac_cruc" value="10" min="1" step="1" inputmode="numeric" oninput="calc()"></div><div class="sp-field"><div class="sp-field-label">Total</div><div class="res-box"><div class="res-box-value" id="cruc_kg">--</div></div></div></div><div class="sp-results"><div class="res-box"><div class="res-box-label">Nb sacs</div><div class="res-box-value" id="cruc_sac">--</div></div><div class="res-box"><div class="res-box-label">Reliquat</div><div class="res-box-value" id="cruc_reste">--</div></div><div></div></div></div>
-<div class="sp-item"><div class="sp-header"><div><div class="sp-name">Niger</div><div class="sp-ref">ref : 3 kg/ha</div></div><span class="badge badge-opt">option</span></div><div class="sp-inputs"><div class="sp-field"><div class="sp-field-label">kg/ha</div><input type="number" class="num-in" id="niger1" value="0" min="0" step="0.5" inputmode="decimal" oninput="calc()"></div><div class="sp-field"><div class="sp-field-label">Sac (kg)</div><input type="number" class="sac-in" id="sac_niger1" value="10" min="1" step="1" inputmode="numeric" oninput="calc()"></div><div class="sp-field"><div class="sp-field-label">Total</div><div class="res-box"><div class="res-box-value" id="niger1_kg">--</div></div></div></div><div class="sp-results"><div class="res-box"><div class="res-box-label">Nb sacs</div><div class="res-box-value" id="niger1_sac">--</div></div><div class="res-box"><div class="res-box-label">Reliquat</div><div class="res-box-value" id="niger1_reste">--</div></div><div></div></div></div>
-<div class="subtotals"><div class="st-box"><div class="st-label">Total / ha</div><div class="st-value" id="t1ha">--</div></div><div class="st-box"><div class="st-label">Total semence</div><div class="st-value" id="t1surf">--</div></div></div>
-</div></div></div>
-
-<div class="page" id="page-c2"><div class="card"><div class="card-head amber"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 17.93V18a1 1 0 0 0-2 0v1.93A8 8 0 0 1 4.07 13H6a1 1 0 0 0 0-2H4.07A8 8 0 0 1 11 4.07V6a1 1 0 0 0 2 0V4.07A8 8 0 0 1 19.93 11H18a1 1 0 0 0 0 2h1.93A8 8 0 0 1 13 19.93z"/></svg>Couvert 2 — Avant feverole</div><div class="card-body">
-<div class="surf-row"><label>Surface</label><input type="number" id="surf2" value="1" min="0.1" step="0.1" inputmode="decimal" oninput="calc()"><span class="unit">ha</span></div>
-<div class="sp-item"><div class="sp-header"><div><div class="sp-name">Niger</div><div class="sp-ref">ref : 4 kg/ha</div></div></div><div class="sp-inputs"><div class="sp-field"><div class="sp-field-label">kg/ha</div><input type="number" class="num-in" id="niger2" value="4" min="0" step="0.5" inputmode="decimal" oninput="calc()"></div><div class="sp-field"><div class="sp-field-label">Sac (kg)</div><input type="number" class="sac-in" id="sac_niger2" value="10" min="1" step="1" inputmode="numeric" oninput="calc()"></div><div class="sp-field"><div class="sp-field-label">Total</div><div class="res-box"><div class="res-box-value" id="niger2_kg">--</div></div></div></div><div class="sp-results"><div class="res-box"><div class="res-box-label">Nb sacs</div><div class="res-box-value" id="niger2_sac">--</div></div><div class="res-box"><div class="res-box-label">Reliquat</div><div class="res-box-value" id="niger2_reste">--</div></div><div></div></div></div>
-<div class="sp-item"><div class="sp-header"><div><div class="sp-name">Phacelie</div><div class="sp-ref">ref : 4 kg/ha</div></div></div><div class="sp-inputs"><div class="sp-field"><div class="sp-field-label">kg/ha</div><input type="number" class="num-in" id="phacelie2" value="4" min="0" step="0.5" inputmode="decimal" oninput="calc()"></div><div class="sp-field"><div class="sp-field-label">Sac (kg)</div><input type="number" class="sac-in" id="sac_phacelie2" value="10" min="1" step="1" inputmode="numeric" oninput="calc()"></div><div class="sp-field"><div class="sp-field-label">Total</div><div class="res-box"><div class="res-box-value" id="phacelie2_kg">--</div></div></div></div><div class="sp-results"><div class="res-box"><div class="res-box-label">Nb sacs</div><div class="res-box-value" id="phacelie2_sac">--</div></div><div class="res-box"><div class="res-box-label">Reliquat</div><div class="res-box-value" id="phacelie2_reste">--</div></div><div></div></div></div>
-<div class="subtotals"><div class="st-box"><div class="st-label">Total / ha</div><div class="st-value" id="t2ha">--</div></div><div class="st-box"><div class="st-label">Total semence</div><div class="st-value" id="t2surf">--</div></div></div>
-</div></div></div>
-
-<div class="page" id="page-recap"><div class="card"><div class="card-head dark"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>Commande — Recapitulatif</div><div class="card-body">
-<div id="recap-rows"></div>
-<div class="grand-total"><div class="gt-box"><div class="gt-label">Total kg</div><div class="gt-value" id="grand-kg">--</div></div><div class="gt-box"><div class="gt-label">Total sacs</div><div class="gt-value green" id="grand-sacs">--</div></div></div>
-</div></div>
-<button class="action-btn" onclick="window.print()">Imprimer / Exporter PDF</button>
-<button class="action-btn secondary" onclick="resetAll()">Reinitialiser tout</button>
+<div class="wrap">
+<div class="top-bar">
+ <div class="logo"><svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20C19 20 22 3 22 3c-1 2-8 2-13 6 5-3 10-3.5 13-3.5"/></svg></div>
+ <h1>Couverts végétaux<small>Calculateur de semences</small></h1>
+</div>
+<div class="tab-bar" id="tabBar"></div>
+<div id="pages"></div>
 </div>
 
+<datalist id="dl-especes"></datalist>
+<datalist id="dl-cultures">
+ <option value="Betterave"></option><option value="Féverole"></option><option value="Blé"></option>
+ <option value="Orge de printemps"></option><option value="Colza"></option><option value="Maïs"></option>
+ <option value="Pois de printemps"></option><option value="Lin"></option><option value="Pomme de terre"></option>
+ <option value="Tournesol"></option>
+</datalist>
+<input type="file" id="fileIn" accept=".json,application/json" style="display:none">
+
 <script>
-var species=[
-  {id:'avoine',label:'Avoine rude',cover:1,group:'avoine',groupLabel:'Avoine rude'},
-  {id:'vesce',label:'Vesce',cover:1,group:'vesce',groupLabel:'Vesce'},
-  {id:'phacelie1',label:'Phacelie (C1)',cover:1,group:'phacelie',groupLabel:'Phacelie'},
-  {id:'cruc',label:'Crucifere',cover:1,group:'cruc',groupLabel:'Crucifere'},
-  {id:'niger1',label:'Niger (C1)',cover:1,group:'niger',groupLabel:'Niger'},
-  {id:'niger2',label:'Niger (C2)',cover:2,group:'niger',groupLabel:'Niger'},
-  {id:'phacelie2',label:'Phacelie (C2)',cover:2,group:'phacelie',groupLabel:'Phacelie'}
-];
+/* ---------- familles ---------- */
+var FAM={
+ graminee :{label:'Graminée',   color:'#4a8f3f'},
+ legumineuse:{label:'Légumineuse',color:'#7a4b6b'},
+ crucifere:{label:'Crucifère',  color:'#c99200'},
+ asteracee:{label:'Astéracée',  color:'#c4572f'},
+ autre    :{label:'Divers',color:'#2d7a88'}
+};
+/* ---------- catalogue : doses et conditionnements indicatifs ---------- */
+var CAT={
+ 'avoine rude':{dose:10,sac:25,fam:'graminee'},'avoine brésilienne':{dose:10,sac:25,fam:'graminee'},
+ 'avoine de printemps':{dose:30,sac:25,fam:'graminee'},'seigle forestier':{dose:15,sac:25,fam:'graminee'},
+ 'vesce commune':{dose:12,sac:25,fam:'legumineuse'},'vesce velue':{dose:12,sac:25,fam:'legumineuse'},
+ 'trèfle d\'Alexandrie':{dose:8,sac:25,fam:'legumineuse'},'trèfle incarnat':{dose:10,sac:25,fam:'legumineuse'},
+ 'trèfle violet':{dose:8,sac:25,fam:'legumineuse'},'féverole':{dose:80,sac:25,fam:'legumineuse'},
+ 'pois fourrager':{dose:40,sac:25,fam:'legumineuse'},'lentille fourragère':{dose:20,sac:25,fam:'legumineuse'},
+ 'gesse':{dose:40,sac:25,fam:'legumineuse'},
+ 'radis chinois':{dose:2,sac:10,fam:'crucifere'},'radis fourrager':{dose:4,sac:25,fam:'crucifere'},
+ 'navette':{dose:1,sac:10,fam:'crucifere'},'moutarde blanche':{dose:6,sac:25,fam:'crucifere'},
+ 'moutarde brune':{dose:4,sac:25,fam:'crucifere'},
+ 'niger':{dose:4,sac:10,fam:'asteracee'},'nyger':{dose:4,sac:10,fam:'asteracee'},
+ 'tournesol':{dose:8,sac:25,fam:'asteracee'},
+ 'phacélie':{dose:3,sac:10,fam:'autre',lab:'Hydrophyllacée'},'sarrasin':{dose:20,sac:25,fam:'autre',lab:'Polygonacée'},'lin':{dose:10,sac:25,fam:'autre',lab:'Linacée'}
+};
+var CULT_FAM={'betterave':null,'colza':'crucifere','moutarde':'crucifere','féverole':'legumineuse','feverole':'legumineuse',
+ 'pois':'legumineuse','lentille':'legumineuse','luzerne':'legumineuse','haricot':'legumineuse',
+ 'blé':'graminee','ble':'graminee','orge':'graminee','maïs':'graminee','mais':'graminee','seigle':'graminee','avoine':'graminee',
+ 'tournesol':'asteracee'};
+(function(){var h='';Object.keys(CAT).sort().forEach(function(k){h+='<option value="'+k.charAt(0).toUpperCase()+k.slice(1)+'"></option>'});
+ document.getElementById('dl-especes').innerHTML=h})();
 
-function showPage(p, btn) {
-  document.querySelectorAll('.page').forEach(function(x) { x.classList.remove('active') });
-  document.querySelectorAll('.tab-btn').forEach(function(x) { x.classList.remove('active') });
-  document.getElementById('page-' + p).classList.add('active');
-  btn.classList.add('active');
-  if (p === 'recap') calc();
-}
+var ACC=['#2f6b35','#c4572f','#2d7a88','#7a4b6b','#b08900','#4a6b2f'];
 
-function selectCruc(chip, val) {
-  document.querySelectorAll('.radio-chip').forEach(function(c) { c.classList.remove('selected') });
-  chip.classList.add('selected');
-  chip.querySelector('input').checked = true;
-  document.getElementById('cruc').value = val;
-  calc();
-}
+/* ---------- utilitaires ---------- */
+var KEY='couvertsApp.v2';
+function uid(){return 'i'+Math.random().toString(36).slice(2,9)}
+function num(v){var n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>0?n:0}
+function r2(n){return Math.round(n*100)/100}
+function norm(s){return String(s||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ')}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fmt(n,d){return n.toFixed(d===undefined?1:d).replace('.',',')}
+function fkg(n){return fmt(n,n>=100?0:1)}
+function famOf(name){var k=norm(name),f=null;
+ Object.keys(CAT).forEach(function(ck){if(norm(ck)===k)f=CAT[ck].fam});
+ return f}
+function famLabel(name){var k=norm(name),l=null;
+ Object.keys(CAT).forEach(function(ck){if(norm(ck)===k)l=CAT[ck].lab||FAM[CAT[ck].fam].label});
+ return l||''}
+function famColor(name){var f=famOf(name);return f?FAM[f].color:'#c9bda8'}
+function cropFam(crop){var c=norm(crop),f=null;
+ Object.keys(CULT_FAM).forEach(function(k){if(c&&norm(k)&&c.indexOf(norm(k))>=0&&CULT_FAM[k])f=CULT_FAM[k]});
+ return f}
 
-function calc() {
-  var s1 = parseFloat(document.getElementById('surf1').value) || 1;
-  var s2 = parseFloat(document.getElementById('surf2').value) || 1;
-  var grandKg = 0, grandSacs = 0;
-  var grouped = {};
+/* ---------- état ---------- */
+var state=null,activeTab=0,lastSacs=null;
+function newRow(name,dose,sac){return {id:uid(),name:name||'',dose:dose===undefined?'':dose,sac:sac===undefined?25:sac,prix:''}}
+function newCover(crop){return {id:uid(),crop:crop||'',surface:10,rows:[newRow()]}}
+function demoState(){return {covers:[
+ {id:uid(),crop:'Betterave',surface:10,rows:[newRow('Avoine rude',10,25),newRow('Vesce commune',12,25),newRow('Phacélie',3,10),newRow('Radis chinois',2,10)]},
+ {id:uid(),crop:'Féverole',surface:10,rows:[newRow('Niger',4,10),newRow('Phacélie',4,10)]}]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.covers&&s.covers.length){state=s;return}}catch(e){}state=demoState()}
 
-  species.forEach(function(sp) {
-    var surf = sp.cover === 1 ? s1 : s2;
-    var dose = parseFloat(document.getElementById(sp.id).value) || 0;
-    var sacKg = parseFloat(document.getElementById('sac_' + sp.id).value) || 1;
-    var totalKg = +(dose * surf).toFixed(2);
-    var full = totalKg > 0 ? Math.floor(totalKg / sacKg) : 0;
-    var reste = +(totalKg - full * sacKg).toFixed(2);
-    var nbSacs = full + (reste > 0 ? 1 : 0);
-
-    var kgEl = document.getElementById(sp.id + '_kg');
-    var sacEl = document.getElementById(sp.id + '_sac');
-    var resteEl = document.getElementById(sp.id + '_reste');
-
-    if (kgEl) kgEl.textContent = totalKg > 0 ? totalKg.toFixed(1) + ' kg' : '--';
-    if (sacEl) sacEl.textContent = totalKg > 0 ? nbSacs : '--';
-    if (resteEl) {
-      if (totalKg > 0 && reste > 0) resteEl.textContent = '+' + reste.toFixed(1) + ' kg';
-      else if (totalKg > 0) resteEl.textContent = 'pile';
-      else resteEl.textContent = '--';
-    }
-
-    if (totalKg > 0) {
-      grandKg = +(grandKg + totalKg).toFixed(2);
-      grandSacs += nbSacs;
-      var gk = sp.group;
-      if (!grouped[gk]) grouped[gk] = { label: sp.groupLabel, kg: 0, sacs: 0, reste: 0 };
-      grouped[gk].kg = +(grouped[gk].kg + totalKg).toFixed(2);
-      grouped[gk].sacs += nbSacs;
-      grouped[gk].reste = +(grouped[gk].reste + reste).toFixed(2);
-    }
+/* ---------- calcul ---------- */
+function compute(){
+ var pool={},order=[];
+ state.covers.forEach(function(c){
+  var surf=num(c.surface);c._kgHa=0;c._kg=0;c._cout=0;c._conflits=[];
+  var cf=cropFam(c.crop);
+  c.rows.forEach(function(r){
+   var dose=num(r.dose),kg=r2(dose*surf),sac=num(r.sac),prix=num(r.prix);
+   r._kg=kg;c._kgHa=r2(c._kgHa+dose);c._kg=r2(c._kg+kg);c._cout=r2(c._cout+dose*prix);
+   if(!String(r.name).trim()||kg<=0)return;
+   if(cf&&famOf(r.name)===cf)c._conflits.push(String(r.name).trim());
+   var k=norm(r.name);
+   if(!pool[k]){pool[k]={label:String(r.name).trim(),kg:0,sac:sac,prix:prix,mismatch:false,parts:[],color:famColor(r.name)};order.push(k)}
+   var p=pool[k];p.kg=r2(p.kg+kg);
+   if(sac>0){if(p.sac>0&&sac!==p.sac)p.mismatch=true;if(p.sac<=0)p.sac=sac}
+   if(!p.prix&&prix>0)p.prix=prix;
+   p.parts.push({crop:String(c.crop).trim()||'sans culture',kg:kg});
   });
+ });
+ var totKg=0,totSacs=0,totCout=0,mismatch=false,maxKg=0;
+ order.forEach(function(k){var p=pool[k];
+  if(p.sac>0){p.sacs=Math.ceil((p.kg-1e-9)/p.sac);p.fourni=r2(p.sacs*p.sac);p.reste=r2(p.fourni-p.kg)}
+  else{p.sacs=0;p.fourni=0;p.reste=0}
+  p.cout=p.prix>0?r2((p.fourni||p.kg)*p.prix):0;
+  totKg=r2(totKg+p.kg);totSacs+=p.sacs;totCout=r2(totCout+p.cout);
+  if(p.mismatch)mismatch=true;if(p.kg>maxKg)maxKg=p.kg;
+ });
+ return {pool:pool,order:order,totKg:totKg,totSacs:totSacs,totCout:totCout,mismatch:mismatch,maxKg:maxKg};
+}
 
-  var recapHtml = '';
-  var order = ['avoine', 'vesce', 'phacelie', 'cruc', 'niger'];
-  order.forEach(function(key) {
-    if (grouped[key]) {
-      var d = grouped[key];
-      recapHtml += '<div class="recap-item"><div><div class="ri-name">' + d.label + '</div><div class="ri-details">' + d.kg.toFixed(1) + ' kg | reliquat ' + (d.reste > 0 ? d.reste.toFixed(1) + ' kg' : 'pile') + '</div></div><div><div class="ri-sacs">' + d.sacs + ' sac' + (d.sacs > 1 ? 's' : '') + '</div></div></div>';
-    }
+/* ---------- rendu ---------- */
+var ICON_WARN='<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V8h2v5z"/></svg>';
+function render(){
+ var tabs='',pages='';
+ state.covers.forEach(function(c,i){
+  var acc=ACC[i%ACC.length];
+  var lab=String(c.crop).trim()?'Avant '+esc(c.crop):'Couvert '+(i+1);
+  tabs+='<button class="tab-btn'+(activeTab===i?' active':'')+'" data-tab="'+i+'" id="tab'+i+'" style="--tc:'+acc+'"><span class="dot"></span><span class="tl">'+lab+'</span></button>';
+  var rows='';
+  c.rows.forEach(function(r){
+   var fc=famColor(r.name),f=famOf(r.name);
+   rows+='<div class="sp-item" data-row="'+r.id+'" style="--fc:'+fc+'">'
+    +'<div class="sp-top">'
+      +'<div class="sp-name-wrap"><span class="fam-dot" id="dot_'+r.id+'"></span>'
+      +'<input type="text" list="dl-especes" placeholder="Espèce ou variété" value="'+esc(r.name)+'" data-f="name" data-c="'+c.id+'" data-r="'+r.id+'"></div>'
+      +'<button class="del-btn" data-act="delrow" data-c="'+c.id+'" data-r="'+r.id+'" title="Supprimer">&times;</button>'
+    +'</div>'
+    +'<span class="fam-tag" id="fam_'+r.id+'">'+famLabel(r.name)+'</span>'
+    +'<div class="sp-grid">'
+      +'<div class="fld"><span class="fld-label">kg/ha</span><input type="number" min="0" step="0.5" inputmode="decimal" value="'+esc(r.dose)+'" data-f="dose" data-c="'+c.id+'" data-r="'+r.id+'"></div>'
+      +'<div class="fld"><span class="fld-label">Sac kg</span><input type="number" min="0" step="1" inputmode="decimal" value="'+esc(r.sac)+'" data-f="sac" data-c="'+c.id+'" data-r="'+r.id+'"></div>'
+      +'<div class="fld"><span class="fld-label">€/kg</span><input type="number" min="0" step="0.05" inputmode="decimal" placeholder="—" value="'+esc(r.prix)+'" data-f="prix" data-c="'+c.id+'" data-r="'+r.id+'"></div>'
+      +'<div class="fld"><span class="fld-label">Total</span><div class="res-box"><span class="res-box-value" id="kg_'+r.id+'">—</span></div></div>'
+    +'</div></div>';
   });
-
-  var c1 = ['avoine', 'vesce', 'phacelie1', 'cruc', 'niger1'];
-  var c2 = ['niger2', 'phacelie2'];
-  var t1ha = c1.reduce(function(a, id) { return a + (parseFloat(document.getElementById(id).value) || 0) }, 0);
-  var t2ha = c2.reduce(function(a, id) { return a + (parseFloat(document.getElementById(id).value) || 0) }, 0);
-
-  document.getElementById('t1ha').textContent = t1ha.toFixed(1) + ' kg/ha';
-  document.getElementById('t1surf').textContent = (t1ha * s1).toFixed(1) + ' kg';
-  document.getElementById('t2ha').textContent = t2ha.toFixed(1) + ' kg/ha';
-  document.getElementById('t2surf').textContent = (t2ha * s2).toFixed(1) + ' kg';
-  document.getElementById('recap-rows').innerHTML = recapHtml || '<div class="empty-state">Aucune donnee</div>';
-  document.getElementById('grand-kg').textContent = grandKg.toFixed(1) + ' kg';
-  document.getElementById('grand-sacs').textContent = grandSacs + ' sacs';
-  saveState();
+  pages+='<div class="page'+(activeTab===i?' active':'')+'" id="page-'+i+'" style="--acc:'+acc+';--acc-soft:color-mix(in srgb,'+acc+' 11%,#fff)">'
+   +'<div class="card"><div class="card-head"><div class="ch-num">'+(i+1)+'</div>'
+     +'<div class="ch-title" id="cht_'+c.id+'">'+(String(c.crop).trim()?'Avant '+esc(c.crop):'Couvert '+(i+1))+'<span id="chs_'+c.id+'">—</span></div>'
+     +'<span class="ch-right">'+(state.covers.length>1?'<button class="icon-btn" data-act="delcover" data-c="'+c.id+'" title="Supprimer">&times;</button>':'')+'</span></div>'
+   +'<div class="card-body">'
+   +'<div class="head-grid">'
+     +'<div class="fld"><span class="fld-label">Culture suivante</span><input type="text" list="dl-cultures" placeholder="ex. Betterave" value="'+esc(c.crop)+'" data-f="crop" data-c="'+c.id+'"></div>'
+     +'<div class="fld"><span class="fld-label">Surface (ha)</span><input type="number" min="0" step="0.5" inputmode="decimal" value="'+esc(c.surface)+'" data-f="surface" data-c="'+c.id+'"></div>'
+   +'</div>'
+   +'<div class="mixbar" id="bar_'+c.id+'"></div><div class="mixlegend" id="leg_'+c.id+'"></div>'
+   +rows
+   +'<button class="add-btn" data-act="addrow" data-c="'+c.id+'">+ Ajouter une espèce</button>'
+   +'<div id="conf_'+c.id+'"></div>'
+   +'<div class="subtotals">'
+     +'<div class="st-box"><div class="st-label">Dose totale</div><div class="st-value" id="stha_'+c.id+'">—</div></div>'
+     +'<div class="st-box"><div class="st-label">Semence</div><div class="st-value" id="stkg_'+c.id+'">—</div></div>'
+     +'<div class="st-box"><div class="st-label">Coût / ha</div><div class="st-value" id="stc_'+c.id+'">—</div></div>'
+   +'</div></div></div>'
+   +'<button class="action-btn secondary" data-act="addcover">+ Ajouter un couvert (autre culture)</button></div>';
+ });
+ var ri=state.covers.length;
+ tabs+='<button class="tab-btn'+(activeTab===ri?' active':'')+'" data-tab="'+ri+'" style="--tc:#3a2f22"><span class="dot"></span>Récapitulatif</button>';
+ pages+='<div class="page'+(activeTab===ri?' active':'')+'" id="page-recap">'
+  +'<div class="print-only print-mix" id="printMix"></div>'
+  +'<div id="warnBox"></div><div id="recapRows"></div>'
+  +'<div class="grand-total">'
+    +'<div class="gt-box"><div class="gt-label">Total kg</div><div class="gt-value" id="gKg">—</div></div>'
+    +'<div class="gt-box hl"><div class="gt-label">Sacs</div><div class="gt-value" id="gSacs">—</div></div>'
+    +'<div class="gt-box"><div class="gt-label">Coût</div><div class="gt-value" id="gCout">—</div></div>'
+  +'</div>'
+  +'<button class="action-btn terra" data-act="share">Envoyer la commande</button>'
+  +'<button class="action-btn" data-act="print">Imprimer / PDF</button>'
+  +'<div class="btn-row">'
+    +'<button class="action-btn secondary" data-act="export">Sauvegarder</button>'
+    +'<button class="action-btn secondary" data-act="import">Charger</button>'
+  +'</div>'
+  +'<button class="action-btn danger" data-act="reset">Tout réinitialiser</button>'
+  +'<p class="hint">Les données restent sur cet appareil.<br>Pour passer du PC au téléphone : « Sauvegarder » puis « Charger » le fichier .json.</p></div>';
+ document.getElementById('tabBar').innerHTML=tabs;
+ document.getElementById('pages').innerHTML=pages;
+ lastSacs=null;refresh();
 }
 
-function resetAll() {
-  if (confirm('Reinitialiser toutes les valeurs ?')) {
-    document.getElementById('surf1').value = 1;
-    document.getElementById('surf2').value = 1;
-    document.getElementById('avoine').value = 10;
-    document.getElementById('vesce').value = 12;
-    document.getElementById('phacelie1').value = 3;
-    document.getElementById('cruc').value = 2;
-    document.getElementById('niger1').value = 0;
-    document.getElementById('niger2').value = 4;
-    document.getElementById('phacelie2').value = 4;
-    document.getElementById('sac_avoine').value = 25;
-    document.getElementById('sac_vesce').value = 25;
-    document.getElementById('sac_phacelie1').value = 10;
-    document.getElementById('sac_cruc').value = 10;
-    document.getElementById('sac_niger1').value = 10;
-    document.getElementById('sac_niger2').value = 10;
-    document.getElementById('sac_phacelie2').value = 10;
-    localStorage.removeItem('couvertsState');
-    calc();
-  }
-}
-
-function saveState() {
-  var state = {};
-  document.querySelectorAll('.num-in,.sac-in,.surf-row input').forEach(function(i) {
-    if (i.id) state[i.id] = i.value;
+function refresh(){
+ var R=compute();
+ state.covers.forEach(function(c){
+  var bar='',leg='';
+  c.rows.forEach(function(r){
+   var el=document.getElementById('kg_'+r.id);
+   if(el)el.textContent=r._kg>0?fkg(r._kg)+' kg':'—';
+   var fc=famColor(r.name),f=famOf(r.name);
+   var it=document.querySelector('[data-row="'+r.id+'"]');if(it)it.style.setProperty('--fc',fc);
+   var ft=document.getElementById('fam_'+r.id);if(ft)ft.textContent=famLabel(r.name);
+   var d=num(r.dose);
+   if(String(r.name).trim()&&d>0&&c._kgHa>0){
+    var pct=d/c._kgHa*100;
+    bar+='<i style="width:'+pct.toFixed(2)+'%;background:'+fc+'"></i>';
+    leg+='<span class="ml"><b style="background:'+fc+'"></b>'+esc(r.name)+' <em>'+fmt(d)+' kg/ha · '+Math.round(pct)+'%</em></span>';
+   }
   });
-  try { localStorage.setItem('couvertsState', JSON.stringify(state)) } catch(e) {}
+  var bx=document.getElementById('bar_'+c.id),lx=document.getElementById('leg_'+c.id);
+  if(bx)bx.innerHTML=bar;if(lx)lx.innerHTML=leg;
+  var a=document.getElementById('stha_'+c.id),b=document.getElementById('stkg_'+c.id),d2=document.getElementById('stc_'+c.id),s=document.getElementById('chs_'+c.id);
+  if(a)a.textContent=fkg(c._kgHa)+' kg/ha';
+  if(b)b.textContent=fkg(c._kg)+' kg';
+  if(d2)d2.textContent=c._cout>0?fmt(c._cout,0)+' €':'—';
+  if(s)s.textContent=fmt(num(c.surface),1)+' ha · '+c.rows.filter(function(r){return String(r.name).trim()&&num(r.dose)>0}).length+' espèces';
+  var cf=document.getElementById('conf_'+c.id);
+  if(cf)cf.innerHTML=c._conflits.length?'<div class="note warn">'+ICON_WARN+'<span>'+esc(c._conflits.join(', '))+' : même famille botanique que la culture suivante ('+esc(c.crop)+'). Risque de maladies communes et de repousses.</span></div>':'';
+ });
+ var rows='',i=0;
+ R.order.forEach(function(k){
+  var p=R.pool[k];i++;
+  var det=p.parts.map(function(x){return x.crop+' '+fkg(x.kg)+' kg'}).join(' + ');
+  var l2=p.sac>0?(p.sacs+' × '+fmt(p.sac,0)+' kg = '+fkg(p.fourni)+' kg → reste '+fkg(p.reste)+' kg'):'taille de sac à renseigner';
+  rows+='<div class="recap-item" style="--fc:'+p.color+';animation-delay:'+(i*35)+'ms">'
+   +'<div class="ri-head"><span class="ri-name">'+esc(p.label)+'</span><span class="ri-kg">'+fkg(p.kg)+' kg</span></div>'
+   +'<div class="ri-bar"><i style="width:'+(R.maxKg>0?(p.kg/R.maxKg*100).toFixed(1):0)+'%"></i></div>'
+   +'<div class="ri-foot"><div class="ri-details">'+esc(det)+'<br>'+esc(l2)+(p.cout>0?'<br>≈ '+fmt(p.cout,0)+' €':'')+'</div>'
+   +'<div class="ri-sacs">'+(p.sac>0?p.sacs:'—')+'<small>'+(p.sacs>1?'sacs':'sac')+'</small></div></div></div>';
+ });
+ var rr=document.getElementById('recapRows');
+ if(rr)rr.innerHTML=rows||'<div class="empty-state">Renseigne une espèce et une dose<br>pour voir apparaître la commande.</div>';
+ var wb=document.getElementById('warnBox');
+ if(wb)wb.innerHTML=R.mismatch?'<div class="note warn" style="margin:0 0 12px">'+ICON_WARN+'<span>Une même espèce a des tailles de sac différentes selon les couverts : c\'est la première valeur saisie qui sert au calcul.</span></div>':'';
+ var g1=document.getElementById('gKg'),g2=document.getElementById('gSacs'),g3=document.getElementById('gCout');
+ if(g1)g1.textContent=fkg(R.totKg)+' kg';
+ if(g2){g2.textContent=R.totSacs;
+  if(lastSacs!==null&&R.totSacs!==lastSacs){g2.classList.remove('pulse');void g2.offsetWidth;g2.classList.add('pulse')}
+  lastSacs=R.totSacs}
+ if(g3)g3.textContent=R.totCout>0?fmt(R.totCout,0)+' €':'—';
+ var pm=document.getElementById('printMix');
+ if(pm){var h='<h2 style="font-family:var(--serif);font-size:1.05rem;margin-bottom:8px">Commande semences couverts — '+new Date().toLocaleDateString('fr-FR')+'</h2>';
+  state.covers.forEach(function(c,n){
+   h+='<h3>Couvert '+(n+1)+(String(c.crop).trim()?' — avant '+esc(c.crop):'')+' — '+fmt(num(c.surface),1)+' ha</h3><div>';
+   c.rows.forEach(function(r){if(String(r.name).trim()&&num(r.dose)>0)h+='&bull; '+esc(r.name)+' : '+fmt(num(r.dose))+' kg/ha → '+fmt(r._kg)+' kg<br>'});
+   h+='</div>';});
+  pm.innerHTML=h}
+ save();
 }
 
-function loadState() {
-  try {
-    var state = JSON.parse(localStorage.getItem('couvertsState'));
-    if (state) {
-      Object.keys(state).forEach(function(id) {
-        var el = document.getElementById(id);
-        if (el) el.value = state[id];
-      });
-    }
-  } catch(e) {}
+/* ---------- commande en texte ---------- */
+function orderText(){
+ var R=compute(),t='Commande semences couverts — '+new Date().toLocaleDateString('fr-FR')+'\n\n';
+ state.covers.forEach(function(c,i){
+  t+='Couvert '+(i+1)+(String(c.crop).trim()?' (avant '+c.crop+')':'')+' — '+fmt(num(c.surface),1)+' ha\n';
+  c.rows.forEach(function(r){if(String(r.name).trim()&&num(r.dose)>0)t+='  - '+r.name+' : '+fmt(num(r.dose))+' kg/ha\n'});
+  t+='\n';});
+ t+='À commander :\n';
+ R.order.forEach(function(k){var p=R.pool[k];
+  t+='  - '+p.label+' : '+(p.sac>0?p.sacs+' sac(s) de '+fmt(p.sac,0)+' kg':'?')+'  ('+fmt(p.kg)+' kg nécessaires'+(p.sac>0?', reste '+fmt(p.reste)+' kg':'')+')\n'});
+ t+='\nTotal : '+fmt(R.totKg)+' kg, '+R.totSacs+' sacs'+(R.totCout>0?', '+fmt(R.totCout,0)+' € environ':'');
+ return t;
 }
 
-function checkInstallBanner() {
-  var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  var isStandalone = window.navigator.standalone === true;
-  var dismissed = localStorage.getItem('installDismissed');
-  if (isIos && !isStandalone && !dismissed) document.getElementById('installBanner').style.display = 'block';
-}
+/* ---------- interactions ---------- */
+function findCover(id){for(var i=0;i<state.covers.length;i++)if(state.covers[i].id===id)return state.covers[i];return null}
+function findRow(c,id){for(var i=0;i<c.rows.length;i++)if(c.rows[i].id===id)return c.rows[i];return null}
 
-loadState(); calc(); checkInstallBanner();
+document.addEventListener('input',function(e){
+ var el=e.target,f=el.getAttribute&&el.getAttribute('data-f');if(!f)return;
+ var c=findCover(el.getAttribute('data-c'));if(!c)return;
+ if(f==='crop'){c.crop=el.value;var i=state.covers.indexOf(c);
+  var tb=document.querySelector('#tab'+i+' .tl');if(tb)tb.textContent=String(c.crop).trim()?'Avant '+c.crop:'Couvert '+(i+1);
+  var ct=document.getElementById('cht_'+c.id);
+  if(ct)ct.firstChild.nodeValue=String(c.crop).trim()?'Avant '+c.crop:'Couvert '+(i+1);
+  refresh();return}
+ if(f==='surface'){c.surface=el.value;refresh();return}
+ var r=findRow(c,el.getAttribute('data-r'));if(!r)return;
+ r[f]=el.value;refresh();
+});
+
+document.addEventListener('change',function(e){
+ var el=e.target;
+ if(el.getAttribute&&el.getAttribute('data-f')==='name'){
+  var c=findCover(el.getAttribute('data-c')),r=c&&findRow(c,el.getAttribute('data-r'));if(!r)return;
+  var k=norm(r.name),hit=null;
+  Object.keys(CAT).forEach(function(ck){if(norm(ck)===k)hit=CAT[ck]});
+  if(hit){var ch=false;
+   if(!num(r.dose)){r.dose=hit.dose;ch=true}
+   if(!num(r.sac)||String(r.sac)==='25'){r.sac=hit.sac;ch=true}
+   if(ch)render();}
+ }
+});
+
+document.addEventListener('click',function(e){
+ var el=e.target.closest?e.target.closest('[data-act],[data-tab]'):null;if(!el)return;
+ var tab=el.getAttribute('data-tab');
+ if(tab!==null&&tab!==undefined){activeTab=parseInt(tab,10);render();window.scrollTo({top:0,behavior:'smooth'});return}
+ var act=el.getAttribute('data-act'),cid=el.getAttribute('data-c'),c=cid?findCover(cid):null;
+ if(act==='addrow'&&c){c.rows.push(newRow());render();
+  var items=document.querySelectorAll('#page-'+state.covers.indexOf(c)+' .sp-item input[data-f="name"]');
+  if(items.length)items[items.length-1].focus();}
+ else if(act==='delrow'&&c){var rid=el.getAttribute('data-r');
+  c.rows=c.rows.filter(function(r){return r.id!==rid});if(!c.rows.length)c.rows.push(newRow());render();}
+ else if(act==='addcover'){state.covers.push(newCover());activeTab=state.covers.length-1;render();window.scrollTo({top:0,behavior:'smooth'});}
+ else if(act==='delcover'&&c){if(confirm('Supprimer ce couvert ?')){
+   state.covers=state.covers.filter(function(x){return x.id!==c.id});
+   if(!state.covers.length)state.covers.push(newCover());
+   if(activeTab>=state.covers.length)activeTab=state.covers.length-1;render();}}
+ else if(act==='print'){window.print()}
+ else if(act==='share'){var txt=orderText();
+  if(navigator.share){navigator.share({title:'Commande couverts',text:txt}).catch(function(){})}
+  else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){alert('Commande copiée dans le presse-papiers.')},function(){prompt('Copie ce texte :',txt)})}
+  else{prompt('Copie ce texte :',txt)}}
+ else if(act==='export'){var blob=new Blob([JSON.stringify(state,null,1)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='couverts-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);}
+ else if(act==='import'){document.getElementById('fileIn').click()}
+ else if(act==='reset'){if(confirm('Effacer tous les couverts et repartir de zéro ?')){state={covers:[newCover()]};activeTab=0;render();}}
+});
+
+document.getElementById('fileIn').addEventListener('change',function(e){
+ var f=e.target.files[0];if(!f)return;var fr=new FileReader();
+ fr.onload=function(){try{var s=JSON.parse(fr.result);
+   if(!s||!s.covers||!s.covers.length)throw 0;
+   s.covers.forEach(function(c){c.id=c.id||uid();(c.rows||[]).forEach(function(r){r.id=r.id||uid()});if(!c.rows||!c.rows.length)c.rows=[newRow()]});
+   state=s;activeTab=0;render();}catch(err){alert('Fichier illisible.')}};
+ fr.readAsText(f);e.target.value='';
+});
+
+/* ---------- manifest PWA ---------- */
+try{var mf={name:'Couverts végétaux',short_name:'Couverts',description:'Calculateur de semences de couverts',
+ start_url:location.href,display:'standalone',background_color:'#faf5ec',theme_color:'#2f6b35',
+ icons:[{src:document.querySelector('link[rel=apple-touch-icon]').href,sizes:'180x180',type:'image/png',purpose:'any'}]};
+ var lk=document.createElement('link');lk.rel='manifest';
+ lk.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/json'}));
+ document.head.appendChild(lk);}catch(e){}
+
+load();render();
 </script>
 </body>
 </html>
